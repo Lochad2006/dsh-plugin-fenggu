@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # The package has no dependencies, so there is no `npm ci` step.
+      # `node --check` accepts a single file; loop over every source file.
+      - name: Syntax check
+        run: |
+          for file in index.js client.js lib/*.js test/*.js; do
+            node --check "$file"
+          done
+
+      - name: Run tests
+        run: node --test test/

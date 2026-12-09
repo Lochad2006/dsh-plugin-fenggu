@@ -1,0 +1,26 @@
+# Dependencies are never installed for this package (no runtime dependencies),
+# but keep the exclusion for local tooling.
+node_modules/
+
+# Logs
+*.log
+
+# OS noise
+.DS_Store
+
+# Test coverage
+coverage/
+
+# Environment files
+.env
+.env.*
+
+# Packed tarballs
+*.tgz
+
+# Editor directories
+.idea/
+.vscode/
+
+# Local DSH profile data must never be committed
+.dsh-020/

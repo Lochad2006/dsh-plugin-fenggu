@@ -1,0 +1,63 @@
+{
+  "name": "dsh-fenggu",
+  "version": "0.1.4",
+  "description": "Peak/off-peak auto-scheduler for DeepSeek Harness: mark sessions, pause them (and their subagents) during DeepSeek API peak hours, resume them automatically off-peak.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib",
+    "locale",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "engines": {
+    "dsh": "^0.2.3-alpha.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-context-menu"]
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "plugin",
+    "scheduler",
+    "peak",
+    "off-peak",
+    "token-cost",
+    "bundle"
+  ],
+  "license": "MIT",
+  "author": "Lochad2006",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lochad2006/dsh-fenggu.git"
+  },
+  "homepage": "https://github.com/Lochad2006/dsh-fenggu#readme",
+  "bugs": {
+    "url": "https://github.com/Lochad2006/dsh-fenggu/issues"
+  }
+}

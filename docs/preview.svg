@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img">
+  <rect width="640" height="300" rx="18" fill="#eef2f7"/>
+  <rect x="0.5" y="0.5" width="639" height="299" rx="18" fill="none" stroke="#c9d4e2"/>
+
+  <!-- 24 小时时间轴：灰色为谷时，琥珀色为峰时 -->
+  <rect x="64" y="70" width="512" height="24" rx="12" fill="#d7dfe9"/>
+  <rect x="256" y="70" width="64" height="24" fill="#f0a83c"/>
+  <rect x="363" y="70" width="85" height="24" fill="#f0a83c"/>
+  <g stroke="#b9c5d3" stroke-width="1">
+    <line x1="192" y1="66" x2="192" y2="98"/>
+    <line x1="320" y1="66" x2="320" y2="98"/>
+    <line x1="448" y1="66" x2="448" y2="98"/>
+  </g>
+
+  <!-- 月亮（谷时段：00–09 与 18–24） -->
+  <circle cx="160" cy="42" r="9" fill="#7b8b9f"/>
+  <circle cx="165" cy="38" r="8" fill="#eef2f7"/>
+  <circle cx="512" cy="42" r="9" fill="#7b8b9f"/>
+  <circle cx="517" cy="38" r="8" fill="#eef2f7"/>
+
+  <!-- 太阳（峰时窗口：09–12 与 14–18） -->
+  <g stroke="#f0a83c" stroke-width="2" stroke-linecap="round">
+    <circle cx="288" cy="40" r="7" fill="#f0a83c" stroke="none"/>
+    <line x1="288" y1="26" x2="288" y2="30"/>
+    <line x1="288" y1="50" x2="288" y2="54"/>
+    <line x1="274" y1="40" x2="278" y2="40"/>
+    <line x1="298" y1="40" x2="302" y2="40"/>
+    <line x1="278" y1="30" x2="281" y2="33"/>
+    <line x1="295" y1="47" x2="298" y2="50"/>
+    <line x1="298" y1="30" x2="295" y2="33"/>
+    <line x1="281" y1="47" x2="278" y2="50"/>
+  </g>
+  <g stroke="#f0a83c" stroke-width="2" stroke-linecap="round">
+    <circle cx="405" cy="40" r="7" fill="#f0a83c" stroke="none"/>
+    <line x1="405" y1="26" x2="405" y2="30"/>
+    <line x1="405" y1="50" x2="405" y2="54"/>
+    <line x1="391" y1="40" x2="395" y2="40"/>
+    <line x1="415" y1="40" x2="419" y2="40"/>
+    <line x1="395" y1="30" x2="398" y2="33"/>
+    <line x1="412" y1="47" x2="415" y2="50"/>
+    <line x1="415" y1="30" x2="412" y2="33"/>
+    <line x1="398" y1="47" x2="395" y2="50"/>
+  </g>
+
+  <!-- 被标记的根会话：峰时暂停徽标 -->
+  <rect x="64" y="128" width="132" height="64" rx="12" fill="#ffffff" stroke="#b7c3d2" stroke-width="1.5"/>
+  <rect x="80" y="144" width="72" height="7" rx="3.5" fill="#c9d4e2"/>
+  <rect x="80" y="159" width="96" height="7" rx="3.5" fill="#d6dde7"/>
+  <rect x="80" y="174" width="52" height="7" rx="3.5" fill="#d6dde7"/>
+  <circle cx="196" cy="128" r="13" fill="#f0a83c"/>
+  <rect x="190" y="121" width="4" height="14" rx="2" fill="#ffffff"/>
+  <rect x="199" y="121" width="4" height="14" rx="2" fill="#ffffff"/>
+
+  <!-- 门闸：根会话与会话树之间的闸门 -->
+  <path d="M196 160H226" fill="none" stroke="#b7c3d2" stroke-width="2"/>
+  <rect x="226" y="146" width="30" height="28" rx="7" fill="#eef2f7" stroke="#7b8b9f" stroke-width="2"/>
+  <path d="M234 146v-7a7 7 0 0 1 14 0v7" fill="none" stroke="#7b8b9f" stroke-width="2"/>
+
+  <!-- 子代理（与根一起暂停） -->
+  <path d="M256 160h20v-35h24" fill="none" stroke="#b7c3d2" stroke-width="2" stroke-dasharray="4 4"/>
+  <path d="M256 160h20v35h24" fill="none" stroke="#b7c3d2" stroke-width="2" stroke-dasharray="4 4"/>
+  <rect x="300" y="104" width="116" height="42" rx="10" fill="#f7f9fc" stroke="#c9d4e2" stroke-width="1.5"/>
+  <rect x="312" y="118" width="60" height="6" rx="3" fill="#c9d4e2"/>
+  <rect x="312" y="130" width="84" height="6" rx="3" fill="#dbe2ea"/>
+  <rect x="300" y="174" width="116" height="42" rx="10" fill="#f7f9fc" stroke="#c9d4e2" stroke-width="1.5"/>
+  <rect x="312" y="188" width="72" height="6" rx="3" fill="#c9d4e2"/>
+  <rect x="312" y="200" width="52" height="6" rx="3" fill="#dbe2ea"/>
+
+  <!-- 谷时恢复：播放按钮 + 下一窗口时钟 -->
+  <circle cx="462" cy="160" r="16" fill="#3fa6a0"/>
+  <polygon points="456,151 456,169 472,160" fill="#ffffff"/>
+  <path d="M486 160h18" fill="none" stroke="#7b8b9f" stroke-width="2" stroke-linecap="round"/>
+  <path d="M500 155l6 5-6 5" fill="none" stroke="#7b8b9f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="536" cy="160" r="18" fill="#ffffff" stroke="#2b3a4a" stroke-width="2"/>
+  <path d="M536 150v10l7 5" fill="none" stroke="#2b3a4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="536" cy="160" r="2" fill="#2b3a4a"/>
+
+  <!-- 峰时发来的新消息：排队等待，不丢弃 -->
+  <path d="M130 192v20" fill="none" stroke="#c9d4e2" stroke-width="2" stroke-dasharray="4 4"/>
+  <rect x="64" y="216" width="180" height="12" rx="6" fill="#fbe3b8"/>
+  <rect x="64" y="234" width="132" height="12" rx="6" fill="#f6eddc"/>
+  <rect x="64" y="252" width="96" height="12" rx="6" fill="#f6eddc"/>
+  <circle cx="262" cy="240" r="11" fill="none" stroke="#f0a83c" stroke-width="2"/>
+  <path d="M262 234v6l4 3" fill="none" stroke="#f0a83c" stroke-width="2" stroke-linecap="round"/>
+</svg>

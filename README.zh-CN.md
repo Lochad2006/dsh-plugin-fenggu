@@ -5,7 +5,7 @@
 DeepSeek API 的峰时价格是谷时的两倍。本插件让你**手动标记**需要省钱的会话：被标记的会话在峰时自动暂停（连同它的子代理一起），谷时自动恢复继续干活；**没有被标记的会话完全不受影响**。
 
 - 插件类型：Host 插件 + Web Client 半体（无第三方依赖、无构建步骤、纯 ESM）
-- 插件版本：`0.1.4`
+- 插件版本：`0.1.5`
 - 运行版本：DeepSeek Harness `0.2.3-alpha.3`（`engines.dsh: ^0.2.3-alpha.3`）
 - 入口：`/fenggu` 命令 + `fenggu` 工具 + Web 左栏会话「…」菜单（三者共用同一份发动机实现）
 - 许可证：[MIT](LICENSE)
@@ -53,15 +53,15 @@ DeepSeek API 的峰时价格是谷时的两倍。本插件让你**手动标记**
 用 `plugin_manager` 工具把绝对路径作为安装目标：
 
 ```json
-{ "action": "install_bundle", "target": "/path/to/dsh-fenggu" }
+{ "action": "install_bundle", "target": "/path/to/dsh-plugin-fenggu" }
 ```
 
 等价的手工方式：在 profile 的 `package.json` 里加
 
 ```json
 {
-  "dependencies": { "dsh-fenggu": "link:/path/to/dsh-fenggu" },
-  "dsh": { "profile": { "bundles": ["...", "dsh-fenggu"] } }
+  "dependencies": { "dsh-plugin-fenggu": "link:/path/to/dsh-plugin-fenggu" },
+  "dsh": { "profile": { "bundles": ["...", "dsh-plugin-fenggu"] } }
 }
 ```
 
@@ -70,14 +70,14 @@ DeepSeek API 的峰时价格是谷时的两倍。本插件让你**手动标记**
 ### 2. 从 GitHub 安装
 
 ```json
-{ "action": "install_bundle", "target": "github:Lochad2006/dsh-fenggu" }
+{ "action": "install_bundle", "target": "github:Lochad2006/dsh-plugin-fenggu" }
 ```
 
 包内**没有** `build` / `prepare` 脚本，从 Git 安装时不会触发构建脚本审批（不需要 `allowBuilds`）。
 
 ### 3. 手动安装
 
-打开 Web 界面 → **Plugins** → **Add plugin** → 选择本目录（或填 GitHub 地址）。装好后在插件列表里启用 `dsh-fenggu`。
+打开 Web 界面 → **Plugins** → **Add plugin** → 选择本目录（或填 GitHub 地址）。装好后在插件列表里启用 `dsh-plugin-fenggu`。
 
 ### 卸载
 
@@ -169,7 +169,7 @@ Web 界面里，左栏每个会话行右侧的「…」菜单（`ctx.contextMenu
 ```yaml
 - insert:
     - id: fenggu
-      name: 'dsh-fenggu'
+      name: 'dsh-plugin-fenggu'
       config:
         enabled: true
         timeZone: Asia/Shanghai

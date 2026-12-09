@@ -13,7 +13,7 @@
  * 本包不声明依赖：DSH 自身提供的包在宿主里按需解析（见 `loadHostHelpers()`），
  * 解析不到时退化为内置实现，插件仍然可用。
  *
- * @module dsh-fenggu
+ * @module dsh-plugin-fenggu
  */
 
 import { randomUUID } from 'node:crypto'

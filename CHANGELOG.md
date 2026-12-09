@@ -21,6 +21,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (English), `README.zh-CN.md` (Chinese), `CONTRIBUTING.md`, `SECURITY.md`,
   `.gitignore`, and a GitHub Actions CI workflow.
 
+## [0.1.5]
+
+### Changed
+
+- Renamed the package and the GitHub repository to `dsh-plugin-fenggu`. The
+  package name, the `repository` / `homepage` / `bugs` URLs, the
+  `cordis.patch.yml` row name, the client bundle id, and every
+  documentation/install example now use the new name; entries below keep the
+  old `dsh-fenggu` name where they describe the package as it was.
+
 ## [0.1.4]
 
 ### Added

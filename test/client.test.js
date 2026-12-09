@@ -173,7 +173,7 @@ function statePayload(overrides = {}) {
 }
 
 test('client bundle：id 为包名，工厂只 require react', () => {
-  assert.equal(definition.id, 'dsh-fenggu')
+  assert.equal(definition.id, 'dsh-plugin-fenggu')
   assert.equal(typeof definition.factory, 'function')
   const plugin = makePlugin()
   assert.deepEqual(plugin.inject, ['contextMenus', 'slots', 'locale'])

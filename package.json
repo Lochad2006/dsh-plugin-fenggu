@@ -1,6 +1,6 @@
 {
-  "name": "dsh-fenggu",
-  "version": "0.1.4",
+  "name": "dsh-plugin-fenggu",
+  "version": "0.1.5",
   "description": "Peak/off-peak auto-scheduler for DeepSeek Harness: mark sessions, pause them (and their subagents) during DeepSeek API peak hours, resume them automatically off-peak.",
   "type": "module",
   "main": "./index.js",
@@ -42,6 +42,7 @@
   "keywords": [
     "dsh",
     "dsh-plugin",
+    "dsh-plugin-fenggu",
     "deepseek-harness",
     "plugin",
     "scheduler",
@@ -54,10 +55,10 @@
   "author": "Lochad2006",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Lochad2006/dsh-fenggu.git"
+    "url": "git+https://github.com/Lochad2006/dsh-plugin-fenggu.git"
   },
-  "homepage": "https://github.com/Lochad2006/dsh-fenggu#readme",
+  "homepage": "https://github.com/Lochad2006/dsh-plugin-fenggu#readme",
   "bugs": {
-    "url": "https://github.com/Lochad2006/dsh-fenggu/issues"
+    "url": "https://github.com/Lochad2006/dsh-plugin-fenggu/issues"
   }
 }

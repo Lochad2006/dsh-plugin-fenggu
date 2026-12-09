@@ -1,4 +1,4 @@
-# Contributing to dsh-fenggu
+# Contributing to dsh-plugin-fenggu
 
 Thanks for your interest in improving the plugin. This document describes the
 development environment, the test and style conventions, and the pull-request
@@ -82,7 +82,7 @@ particular:
 - Web launch tokens, cookies, API keys, or `settings.yaml` / `credentials`
   files;
 - local absolute paths in committed files (examples may use placeholders such
-  as `/path/to/dsh-fenggu`).
+  as `/path/to/dsh-plugin-fenggu`).
 
 `.gitignore` already excludes `node_modules/`, logs, `.env`, coverage output,
 `.idea/`, and `.vscode/`. If you used a local profile to test manually, check

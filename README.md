@@ -1,4 +1,4 @@
-# dsh-fenggu — peak/off-peak auto-scheduler for DeepSeek Harness
+# dsh-plugin-fenggu — peak/off-peak auto-scheduler for DeepSeek Harness
 
 **English** | [中文](README.zh-CN.md)
 
@@ -8,7 +8,7 @@ DeepSeek API charges double during peak hours. This plugin lets you **manually m
 ![node: 20+](https://img.shields.io/badge/node-20%2B-brightgreen.svg)
 
 - Plugin type: Host plugin + Web client half (no third-party dependencies, no build step, plain ESM)
-- Version: `0.1.4`
+- Version: `0.1.5`
 - Runtime: DeepSeek Harness `0.2.3-alpha.3` (`engines.dsh: ^0.2.3-alpha.3`)
 - Entry points: the `/fenggu` command, the `fenggu` tool, and the Web sidebar “…” session menu — all three share one engine implementation
 - License: [MIT](LICENSE)
@@ -56,15 +56,15 @@ Install through the DeepSeek Harness plugin manager. Pick one of three ways:
 Pass the absolute directory as the install target with the `plugin_manager` tool:
 
 ```json
-{ "action": "install_bundle", "target": "/path/to/dsh-fenggu" }
+{ "action": "install_bundle", "target": "/path/to/dsh-plugin-fenggu" }
 ```
 
 Manual equivalent — add to the profile's `package.json`:
 
 ```json
 {
-  "dependencies": { "dsh-fenggu": "link:/path/to/dsh-fenggu" },
-  "dsh": { "profile": { "bundles": ["...", "dsh-fenggu"] } }
+  "dependencies": { "dsh-plugin-fenggu": "link:/path/to/dsh-plugin-fenggu" },
+  "dsh": { "profile": { "bundles": ["...", "dsh-plugin-fenggu"] } }
 }
 ```
 
@@ -73,14 +73,14 @@ then let DSH reload the profile. The package is plain ESM with no build step, so
 ### 2. From GitHub
 
 ```json
-{ "action": "install_bundle", "target": "github:Lochad2006/dsh-fenggu" }
+{ "action": "install_bundle", "target": "github:Lochad2006/dsh-plugin-fenggu" }
 ```
 
 The package ships **no** `build` / `prepare` script, so installing from Git never triggers a build-script approval (`allowBuilds`).
 
 ### 3. Manually
 
-Open the Web UI → **Plugins** → **Add plugin** → select this directory (or paste the GitHub address), then enable `dsh-fenggu` in the plugin list.
+Open the Web UI → **Plugins** → **Add plugin** → select this directory (or paste the GitHub address), then enable `dsh-plugin-fenggu` in the plugin list.
 
 ### Uninstall
 
@@ -172,7 +172,7 @@ Example:
 ```yaml
 - insert:
     - id: fenggu
-      name: 'dsh-fenggu'
+      name: 'dsh-plugin-fenggu'
       config:
         enabled: true
         timeZone: Asia/Shanghai

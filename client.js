@@ -17,7 +17,7 @@
  */
 
 window.__ModuleLoader__.load({
-  id: 'dsh-fenggu',
+  id: 'dsh-plugin-fenggu',
   factory(require) {
     const React = require('react')
     const h = React.createElement

@@ -322,7 +322,7 @@ lib/render.js   Status text and tool JSON rendering (depends only on core)
 Requires Node.js 20+ (CI covers 20 and 22). No third-party dependencies and no build step:
 
 ```bash
-node --test test/
+node --test
 ```
 
 - `test/core.test.js`: official peak boundaries (`01:30Z/04:00Z/05:59Z/06:00Z/10:00Z`, Saturday), whole-day off-peak for New Year and Spring Festival 2027 and the next phase transition, custom time zones and cross-midnight windows (including DST gaps), invalid windows/holidays/time zones not crashing, overlapping-window merging, `end == start` dropped, **seams between overlapping/adjacent windows are not transitions** (`22:00–02:00 + 00:30–05:00 → Tuesday 05:00`; `09:00–12:00 + 12:00–14:00 → 14:00`), formatting and relative time.

@@ -22,7 +22,7 @@ import Harness packages at module top level in `index.js`.
 ## Running the tests
 
 ```bash
-node --test test/
+node --test
 ```
 
 The suite is plain `node:test` and needs no fixtures beyond what each test
@@ -65,7 +65,7 @@ CI (`.github/workflows/ci.yml`) runs the same checks on Node 20 and 22.
 1. Fork the repository and create a topic branch.
 2. Make the change, including tests for new behaviour and updates to the
    English and Chinese READMEs when user-facing behaviour changes.
-3. Run `node --test test/` and `node --check` locally.
+3. Run `node --test` and `node --check` locally.
 4. Describe in the PR what changed, why, and which tests cover it. Reference
    the issue number when applicable.
 5. Keep each PR focused: unrelated refactors or formatting churn make review

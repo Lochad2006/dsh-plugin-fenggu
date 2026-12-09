@@ -30,4 +30,4 @@ jobs:
           done
 
       - name: Run tests
-        run: node --test test/
+        run: node --test

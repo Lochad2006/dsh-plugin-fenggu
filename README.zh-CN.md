@@ -142,9 +142,41 @@ Web 界面里，左栏每个会话行右侧的「…」菜单（`ctx.contextMenu
 
 **注意**：峰时对**正在运行**的会话执行 `mark` 会立即中止它当前的回合——如果这次调用是从那个会话发起的，发起调用的回合本身也会被中止，这是预期行为（`cancel({kind:'hook'}, {keepInbox:true})`，队列保留）。
 
+## 设置界面
+
+除了命令与配置文件，插件还在 Web 的 **Settings** 面板里注册了自己的设置页：
+
+- **入口一**：Settings → 左侧导航「峰谷调度」（带半月图标）。
+- **入口二**：Settings → **Plugins** → `dsh-plugin-fenggu` → 行 `fenggu` 的 **Configure**（Plugins 页不会在 bundle 卡片上直接渲染表单，Configure 会打开同一个设置页）。
+
+设置页覆盖全部 9 个字段，并按用途分组：
+
+| 分组 | 字段 |
+| --- | --- |
+| 调度 | `enabled`、`dryRun`、`pauseSubagents`、`pauseGoals`（开关） |
+| 时间 | `timeZone`（IANA 时区）、`tickMs`（1000–3600000 毫秒） |
+| 峰时窗口 | `peakWindows`：每条窗口可勾选 1 = 周一 … 7 = 周日，编辑 `HH:MM` 起止时间，增删窗口 |
+| 节假日 | `holidays`：`YYYY-MM-DD` 列表，可增删 |
+| 谷时恢复 | `resumePrompt`：谷时唤醒根会话时发送的提示词 |
+
+**保存行为**：
+
+- 保存只写入当前 profile 的 `cordis.patch.yml` **用户层**（`configForms.mutate` → Host `settings.mutate` → `configEditor.edit`）。
+- 9 个字段全部是 volatile：保存成功后**下一轮 tick**（默认 20 秒内）或下一次 `pre-step` 立即生效，**不需要重启插件**。
+- 只有发生变化的字段会提交；「恢复默认」对单个字段或全部字段发 `unset`，让该字段重新继承组合层默认值。
+- 保存前做本地校验（时区、`tickMs` 范围、窗口时间与星期、日期真实存在、提示词非空），有错误时不会提交。
+- 字段被用户覆盖过时，标签旁显示「已覆盖」徽标与「恢复默认」按钮。
+
+**状态**：
+
+- 当前 profile 的设置为只读时，所有输入禁用并提示只读；Host 不提供该配置命名空间时页面显示「不可用」。两者都不影响 `/fenggu` 命令与侧栏菜单。
+- 在裁剪掉 `configForms` / Settings 的部署里，设置页不会出现，侧栏菜单与图标照常工作。
+
+设置界面与 `/fenggu` 命令、手写 `cordis.patch.yml` 是**等价的**：三者最终都落到同一份 volatile 配置上；界面只是把用户层写入流程做成可视表单，界面优先（无需记忆字段名与格式）。
+
 ## 配置
 
-在 profile 的 `cordis.patch.yml` 里覆盖 `fenggu` 行的 `config`。所有字段都是 schemastery 的 `.volatile()` 字段：**改完不需要重启插件**，下一轮 tick（默认 20 秒内）或下一次 `pre-step` 就会用新值。
+除直接编辑 `cordis.patch.yml` 外，也可以在上文介绍的**设置界面**里修改这些字段。在 profile 的 `cordis.patch.yml` 里覆盖 `fenggu` 行的 `config`。所有字段都是 schemastery 的 `.volatile()` 字段：**改完不需要重启插件**，下一轮 tick（默认 20 秒内）或下一次 `pre-step` 就会用新值。
 
 | 字段 | 默认值 | 说明 |
 | --- | --- | --- |

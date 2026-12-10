@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { parseCommandInput, waitForGate } from '../index.js'
+import { parseCommandInput, registerSettingsPolicy, waitForGate } from '../index.js'
 import { buildToolValue } from '../lib/render.js'
 
 test('waitForGate：正常路径在门闸释放后 resolve', async () => {
@@ -78,4 +78,66 @@ test('buildToolValue：pauseMarked 输出暂停标记数量', () => {
     text: 'x',
   })
   assert.equal(value.pauseMarked, 1)
+})
+
+test('registerSettingsPolicy：inject settings 后以 auto:false 与外层 fiber 登记，cleanup 撤销 configure', () => {
+  const outerFiber = { kind: 'outer-fiber' }
+  const injectCalls = []
+  const configureCalls = []
+  const cleanups = []
+  let configureDisposed = 0
+  const ctx = {
+    fiber: outerFiber,
+    inject(deps, callback) {
+      injectCalls.push(deps)
+      const child = {
+        effect(effectCallback) {
+          const cleanup = effectCallback()
+          if (typeof cleanup === 'function') cleanups.push(cleanup)
+          return cleanup
+        },
+        settings: {
+          configure(...args) {
+            configureCalls.push(args)
+            return () => {
+              configureDisposed += 1
+            }
+          },
+        },
+      }
+      callback(child)
+      return 'injected-fiber'
+    },
+  }
+
+  assert.equal(registerSettingsPolicy(ctx), 'injected-fiber')
+  assert.deepEqual(injectCalls, [['settings']])
+  assert.equal(configureCalls.length, 1)
+  assert.deepEqual(configureCalls[0], [{ auto: false }, outerFiber])
+  assert.equal(cleanups.length, 1, 'configure 返回的 disposer 应登记为 effect cleanup')
+  assert.equal(configureDisposed, 0)
+  cleanups[0]()
+  assert.equal(configureDisposed, 1, '卸载 cleanup 应撤销设置页策略')
+})
+
+test('registerSettingsPolicy：没有 ctx.inject 时返回 undefined 且不抛错', () => {
+  const ctx = { fiber: {} }
+  assert.equal(registerSettingsPolicy(ctx), undefined)
+  assert.equal(registerSettingsPolicy(undefined), undefined)
+})
+
+test('registerSettingsPolicy：child 没有 settings 时 effect 执行不抛错', () => {
+  const ctx = {
+    fiber: {},
+    inject(_deps, callback) {
+      const child = {
+        effect(effectCallback) {
+          return effectCallback()
+        },
+      }
+      assert.doesNotThrow(() => callback(child))
+      return 'injected-fiber'
+    },
+  }
+  assert.equal(registerSettingsPolicy(ctx), 'injected-fiber')
 })

@@ -145,9 +145,41 @@ It returns JSON (`ok`, `action`, `phase`, `enabled`, `dryRun`, `timeZone`, `next
 
 **Caution**: marking a **running** session during peak aborts its current turn immediately — and if the call came from that session, the turn that issued the call is aborted too. This is expected (`cancel({kind:'hook'}, {keepInbox:true})`, the queue is preserved).
 
+## Settings UI
+
+Besides the command and the configuration file, the plugin registers its own page in the Web **Settings** panel:
+
+- **Entry 1**: Settings → **Peak/off-peak scheduling** in the left navigation (with a half-moon icon).
+- **Entry 2**: Settings → **Plugins** → `dsh-plugin-fenggu` → **Configure** on the `fenggu` row (the Plugins page does not render the form on the bundle card; Configure opens the same page).
+
+The page covers all nine fields, grouped by purpose:
+
+| Group | Fields |
+| --- | --- |
+| Schedule | `enabled`, `dryRun`, `pauseSubagents`, `pauseGoals` (switches) |
+| Time | `timeZone` (IANA time zone), `tickMs` (1000–3600000 milliseconds) |
+| Peak windows | `peakWindows`: each window selects weekdays 1 = Monday … 7 = Sunday and edits `HH:MM` start/end times; windows can be added or removed |
+| Holidays | `holidays`: a `YYYY-MM-DD` list that can be added to or removed from |
+| Off-peak resume | `resumePrompt`: the prompt sent when a root session is woken off-peak |
+
+**Save behaviour**:
+
+- Saves are written only to the profile's `cordis.patch.yml` **user layer** (`configForms.mutate` → host `settings.mutate` → `configEditor.edit`).
+- All nine fields are volatile: a saved change takes effect on the **next tick** (within 20 seconds by default) or the next `pre-step`, with **no plugin restart**.
+- Only changed fields are submitted; “Reset to default” sends `unset` for one field or for all fields so they re-inherit the composition layer.
+- Values are validated locally before saving (time zone, `tickMs` range, window times and weekdays, real dates, non-empty prompt); invalid values are never submitted.
+- A field overridden by the user shows an “Overridden” badge and a “Reset to default” button.
+
+**States**:
+
+- When the profile is read-only, every input is disabled and a read-only notice is shown; when the host does not serve the namespace, the page reports it as unavailable. Neither affects the `/fenggu` command or the sidebar menu.
+- In deployments without `configForms` / Settings, the page does not appear and the sidebar menu and icon keep working.
+
+The Settings UI is **equivalent** to the `/fenggu` command and a hand-written `cordis.patch.yml`: all three end up in the same volatile configuration; the UI just turns the user-layer write path into a form, and the UI takes precedence (no need to remember field names or formats).
+
 ## Configuration
 
-Override the `config` of the `fenggu` row in the profile's `cordis.patch.yml`. Every field is a schemastery `.volatile()` field: **no plugin restart is required**; the next tick (within 20 seconds by default) or the next `pre-step` picks up the new value.
+Besides editing `cordis.patch.yml` directly, you can change these fields in the **Settings UI** described above. To edit the file, override the `config` of the `fenggu` row in the profile's `cordis.patch.yml`. Every field is a schemastery `.volatile()` field: **no plugin restart is required**; the next tick (within 20 seconds by default) or the next `pre-step` picks up the new value.
 
 | Field | Default | Description |
 | --- | --- | --- |

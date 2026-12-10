@@ -21,6 +21,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (English), `README.zh-CN.md` (Chinese), `CONTRIBUTING.md`, `SECURITY.md`,
   `.gitignore`, and a GitHub Actions CI workflow.
 
+## [0.2.0] - 2026-12-10
+
+### Added
+
+- Settings UI: the Settings panel gains a **Peak/off-peak scheduling** section
+  (`settings.section`, id `fenggu`, order 65, half-moon icon) and the
+  `dsh-plugin-fenggu` row on the Plugins page gains a **Configure** action that
+  opens the same page. The form edits all nine volatile config fields
+  (`enabled`, `dryRun`, `timeZone`, `peakWindows`, `holidays`,
+  `pauseSubagents`, `pauseGoals`, `resumePrompt`, `tickMs`) with zh/en labels,
+  per-field hints, inline validation, an “overridden” badge, per-field and bulk
+  reset to the inherited layer, save/discard actions, a read-only state, and a
+  loading/unavailable state. Saves are written only to the profile user layer
+  through `ctx.configForms`; because every field is volatile, a change takes
+  effect on the next tick without a plugin restart.
+- Host-side settings page policy: `registerSettingsPolicy(ctx)` registers
+  `settings.configure({ auto: false })` under the plugin's own fiber when the
+  optional `settings` service is available, and is a no-op when it is not.
+
+### Changed
+
+- README (English and Chinese) documents the Settings UI: entry points, field
+  groups, save behaviour, read-only/unavailable states, and its equivalence to
+  the `/fenggu` command and manual `cordis.patch.yml` configuration.
+
 ## [0.1.5]
 
 ### Changed

@@ -740,6 +740,37 @@ function registerTool(ctx, engine, helpers, log) {
 }
 
 /**
+ * 向 Host 的 `settings` 服务登记本插件的设置页策略。
+ *
+ * `auto: false` 只关闭 schema 自动页（当前没有 client 消费它），不会隐藏插件自己
+ * 注册的设置页；登记本身让设置基础设施知道本插件实例的展示策略。`settings` 是
+ * 可选服务：服务缺失、`ctx.inject` 不可用、或该实例已经配置过（`configure` 会抛
+ * “Settings presentation is already configured for this plugin instance”）时都
+ * 静默忽略，绝不影响插件其余功能。
+ * @param {object} ctx - 插件上下文。
+ * @returns {object | undefined} `ctx.inject` 的返回值（子上下文 / 帧）；不可用时 `undefined`。
+ */
+export function registerSettingsPolicy(ctx) {
+  try {
+    if (typeof ctx?.inject !== 'function') return undefined
+    return ctx.inject(['settings'], (child) => {
+      child.effect(() => {
+        try {
+          // 把 `configure` 返回的 disposer 交给 effect 作为 cleanup：插件卸载时撤销
+          // 本实例的设置页策略（重复配置会抛错，所以只登记一次）。
+          return child.settings.configure({ auto: false }, ctx.fiber)
+        } catch {
+          /* 已配置过或无设置服务：忽略，不影响插件。 */
+          return undefined
+        }
+      })
+    })
+  } catch {
+    return undefined
+  }
+}
+
+/**
  * 插件入口。
  * @param {object} ctx - Cordis 上下文。
  * @param {object} config - 本插件的配置（volatile 字段为实时引用）。
@@ -794,6 +825,8 @@ export async function apply(ctx, config) {
 
   registerCommand(ctx, engine, log)
   registerTool(ctx, engine, helpers, log)
+  // 设置页策略：只在 Host 有 settings 服务时登记，缺服务时静默跳过。
+  registerSettingsPolicy(ctx)
 
   // Web 侧栏菜单的唯一通道：两个 JSON 路由由浏览器 bundle 同源调用。
   // 授权凭据是进程内一次性令牌，只通过 tapIndex 注入首页 HTML 的

@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-fenggu",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "description": "Peak/off-peak auto-scheduler for DeepSeek Harness: mark sessions, pause them (and their subagents) during DeepSeek API peak hours, resume them automatically off-peak.",
   "type": "module",
   "main": "./index.js",

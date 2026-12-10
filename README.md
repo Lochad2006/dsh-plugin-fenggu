@@ -177,6 +177,24 @@ The page covers all nine fields, grouped by purpose:
 
 The Settings UI is **equivalent** to the `/fenggu` command and a hand-written `cordis.patch.yml`: all three end up in the same volatile configuration; the UI just turns the user-layer write path into a form, and the UI takes precedence (no need to remember field names or formats).
 
+## Recommended companion: dsh-client-auto-continue
+
+The scheduler pauses sessions at peak and resumes them off-peak, but it does not recover a **failed turn**. We recommend installing [`dsh-client-auto-continue`](https://github.com/HsiangNianian/dsh-auto-continue) alongside it: it sends a continuation prompt when a turn is interrupted by a network error, a timeout, `max-tokens`, or a turn that completes without visible output.
+
+The two can coexist safely:
+
+- This plugin's peak pause produces `turn/end: aborted(hook)`, which `dsh-client-auto-continue` does not treat as a recoverable interruption, so it **does not wake a session during peak**;
+- A continuation it queues during peak is held by this plugin's `agent/pre-step` gate and only runs off-peak;
+- Off-peak, this plugin sees the session still waiting on the gate and skips its own wake-up prompt, so the message is not sent twice.
+
+Install:
+
+```bash
+dsh plugin --profile web add dsh-client-auto-continue
+```
+
+You can also install it from **Settings → Plugins** in the Web UI. Its autonomous loop `resumeCompletedTurns` is off by default; when enabled, normally completed turns continue too — that is independent of this plugin.
+
 ## Configuration
 
 Besides editing `cordis.patch.yml` directly, you can change these fields in the **Settings UI** described above. To edit the file, override the `config` of the `fenggu` row in the profile's `cordis.patch.yml`. Every field is a schemastery `.volatile()` field: **no plugin restart is required**; the next tick (within 20 seconds by default) or the next `pre-step` picks up the new value.

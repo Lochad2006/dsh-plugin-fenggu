@@ -174,6 +174,24 @@ Web 界面里，左栏每个会话行右侧的「…」菜单（`ctx.contextMenu
 
 设置界面与 `/fenggu` 命令、手写 `cordis.patch.yml` 是**等价的**：三者最终都落到同一份 volatile 配置上；界面只是把用户层写入流程做成可视表单，界面优先（无需记忆字段名与格式）。
 
+## 建议搭配 dsh-client-auto-continue 使用
+
+峰谷调度负责「峰时停、谷时起」，但不负责**回合本身失败后的恢复**。建议同时安装 [`dsh-client-auto-continue`](https://github.com/HsiangNianian/dsh-auto-continue)：它在回合因网络错误、超时、max-tokens 或无可见输出而中断时自动续跑，与本插件互补。
+
+两者可以安全共存：
+
+- 本插件的峰时暂停产生 `turn/end: aborted(hook)`，`dsh-client-auto-continue` 不会把它当作可恢复中断，因此**不会在峰时唤醒被暂停的会话**；
+- 它在峰时排入的续跑消息会被本插件的 `agent/pre-step` 门闸拦住，只在谷时执行；
+- 谷时本插件检测到会话仍在门闸等待中，会跳过自己的唤醒提示词，避免重复发送。
+
+安装：
+
+```bash
+dsh plugin --profile web add dsh-client-auto-continue
+```
+
+也可以在 Web 的 **Settings → Plugins** 里安装。注意它的自主循环 `resumeCompletedTurns` 默认关闭；开启后正常完成的回合也会继续，这是独立于本插件的行为。
+
 ## 配置
 
 除直接编辑 `cordis.patch.yml` 外，也可以在上文介绍的**设置界面**里修改这些字段。在 profile 的 `cordis.patch.yml` 里覆盖 `fenggu` 行的 `config`。所有字段都是 schemastery 的 `.volatile()` 字段：**改完不需要重启插件**，下一轮 tick（默认 20 秒内）或下一次 `pre-step` 就会用新值。

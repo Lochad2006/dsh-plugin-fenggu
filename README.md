@@ -8,7 +8,7 @@ DeepSeek API charges double during peak hours. This plugin lets you **manually m
 ![node: 20+](https://img.shields.io/badge/node-20%2B-brightgreen.svg)
 
 - Plugin type: Host plugin + Web client half (no third-party dependencies, no build step, plain ESM)
-- Version: `0.1.5`
+- Version: `0.2.1`
 - Runtime: DeepSeek Harness `0.2.3-alpha.3` (`engines.dsh: ^0.2.3-alpha.3`)
 - Entry points: the `/fenggu` command, the `fenggu` tool, and the Web sidebar “…” session menu — all three share one engine implementation
 - License: [MIT](LICENSE)

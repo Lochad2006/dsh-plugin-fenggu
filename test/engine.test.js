@@ -120,7 +120,7 @@ function createFakeHost(options = {}) {
   /**
    * 注册一个 fake agent。
    * @param {string} id - 会话 ID。
-   * @param {object} [spec] - `{status, parent}`。
+   * @param {object} [spec] - `{status, parent, inbox}`。
    * @returns {object} agent。
    */
   function addAgent(id, spec = {}) {
@@ -128,7 +128,7 @@ function createFakeHost(options = {}) {
       id,
       status: spec.status ?? 'idle',
       session: { id, header: { id, ...spec.parent === undefined ? {} : { parentSession: spec.parent } } },
-      inbox: { nextTurn: [], nextStep: [] },
+      inbox: spec.inbox ?? { nextTurn: [], nextStep: [] },
       cancel(cause, cancelOptions) {
         calls.cancel.push({ id, cause, options: cancelOptions })
         this.status = 'idle'
@@ -320,7 +320,7 @@ test('谷时恢复：恰好一次 followup 且只发给根，子代理不发，�
   assert.equal(fake.calls.followup.length, 1, '重复 tick 不得重复唤醒')
 })
 
-test('谷时恢复：正在等待门闸的会话不发 followup，只删记录', async () => {
+test('谷时恢复：门闸放行且 inbox 为空时补发一次 followup，记录删除', async () => {
   const fake = createFakeHost()
   const root = fake.addAgent('root', { status: 'running' })
   fake.states.set('root', { running: false, active: true, queue: [] })
@@ -336,8 +336,87 @@ test('谷时恢复：正在等待门闸的会话不发 followup，只删记录',
   await engine.tick()
   await gate
 
-  assert.equal(fake.calls.followup.length, 0, '门闸已放行的会话不得再发 followup（避免重复回合）')
+  // 回归：门闸放行只让「通知回合」继续，通知处理完不会恢复任务。
+  // inbox.nextTurn 为空时若不补发 followup，任务会一直停到用户手动发消息。
+  assert.equal(fake.calls.followup.length, 1, '门闸放行且 inbox 为空时必须补发一次 followup')
+  assert.deepEqual(fake.followupIds(), ['root'], '只唤醒根会话')
+  assert.match(fake.calls.followup[0].text, /请从中断处继续/u, '应使用 resumePrompt')
   assert.equal(engine.pausedCount(), 0, '记录仍应被删除')
+  assert.equal(fake.store.snapshot().paused.length, 0, '持久化记录也应被删除')
+
+  await engine.tick()
+  assert.equal(fake.calls.followup.length, 1, '重复 tick 不得重复唤醒')
+})
+
+test('谷时恢复：门闸放行但 inbox 仍有待处理消息时不重复 followup，记录删除', async () => {
+  const fake = createFakeHost()
+  const root = fake.addAgent('root', { status: 'running' })
+  fake.states.set('root', { running: false, active: true, queue: [] })
+  const engine = createEngine(fake.host)
+
+  await engine.mark('root')
+  assert.equal(engine.pausedCount(), 1)
+
+  // 峰时期间用户/其它 agent 又排了消息：当前回合结束后会自然继续，不能再补唤醒。
+  root.inbox.nextTurn.push({ id: 'queued-1', role: 'user', content: '峰时排队的后续工作' })
+  const gate = engine.gateFor(root)
+  assert.ok(gate instanceof Promise)
+
+  fake.setNow(OFF_TIME)
+  await engine.tick()
+  await gate
+
+  assert.equal(fake.calls.followup.length, 0, '仍有待处理消息时不得重复 followup')
+  assert.equal(engine.pausedCount(), 0, '记录仍应被删除')
+  assert.equal(fake.store.snapshot().paused.length, 0)
+})
+
+test('谷时恢复：门闸放行但暂停标记已撤销时不 followup，只删记录', async () => {
+  const fake = createFakeHost()
+  const root = fake.addAgent('root', { status: 'running' })
+  fake.states.set('root', { running: false, active: true, queue: [] })
+  const engine = createEngine(fake.host)
+
+  await engine.mark('root')
+  const gate = engine.gateFor(root)
+  assert.ok(gate instanceof Promise)
+  assert.equal(engine.pauseMarkCount(), 1)
+
+  // 会话在谷时 tick 之前就以 completed 结束：暂停标记与记录被撤销，
+  // 门闸放行后不得再给一个已完成的任务补唤醒。
+  assert.equal(await engine.onSessionTurnEnd('root', { kind: 'completed' }), true)
+  assert.equal(engine.pauseMarkCount(), 0)
+  assert.equal(engine.pausedCount(), 0)
+
+  fake.setNow(OFF_TIME)
+  await engine.tick()
+  await gate
+
+  assert.equal(fake.calls.followup.length, 0, '暂停标记已撤销时不得唤醒')
+  assert.equal(engine.pausedCount(), 0)
+})
+
+test('谷时恢复：记录还在但没有暂停标记（如只恢复了 goal）时门闸放行不唤醒', async () => {
+  const fake = createFakeHost()
+  // 空闲、无排队的根：只为 active goal 登记暂停记录，不置暂停标记。
+  const root = fake.addAgent('root')
+  fake.goals.set('root', { id: 'goal-1', revision: 1, phase: 'active' })
+  const engine = createEngine(fake.host)
+
+  await engine.mark('root')
+  assert.equal(engine.pausedCount(), 1)
+  assert.equal(engine.pauseMarkCount(), 0, '只暂停 goal 的会话不置暂停标记')
+
+  const gate = engine.gateFor(root)
+  assert.ok(gate instanceof Promise)
+
+  fake.setNow(OFF_TIME)
+  await engine.tick()
+  await gate
+
+  assert.equal(fake.calls.followup.length, 0, '没有暂停标记时不得唤醒')
+  assert.equal(engine.pausedCount(), 0, '记录仍应被删除')
+  assert.deepEqual(fake.calls.goalResume.map((entry) => entry.id), ['root'], 'goal 仍应恢复')
 })
 
 test('取消标记：峰时立即释放门闸并 followup 放行', async () => {
@@ -885,6 +964,26 @@ test('手动 release：释放门闸、根恰好一次 followup 且使用 MANUAL_
 
   await engine.release()
   assert.equal(fake.calls.followup.length, 1, '重复 release 不重复 followup')
+})
+
+test('手动 release：根会话在门闸等待中时也用 MANUAL_RELEASE_PROMPT 补发一次唤醒', async () => {
+  const fake = createFakeHost({ now: PEAK_TIME })
+  const root = fake.addAgent('root', { status: 'running' })
+  const engine = createEngine(fake.host)
+  await engine.mark('root')
+  assert.equal(engine.pausedCount(), 1)
+
+  const gate = engine.gateFor(root)
+  assert.ok(gate instanceof Promise)
+
+  const stats = await engine.release()
+  await gate
+
+  assert.equal(stats.phase, 'off')
+  assert.equal(fake.calls.followup.length, 1, '门闸放行的根应补发一次唤醒')
+  assert.equal(fake.calls.followup[0].text, MANUAL_RELEASE_PROMPT, '手动 release 必须用专用文案')
+  assert.equal(engine.pausedCount(), 0, '记录应清空')
+  assert.equal(engine.gateCount(), 0, 'release 应释放门闸')
 })
 
 test('手动 auto：清除覆盖回到真实阶段，不重复 followup', async () => {

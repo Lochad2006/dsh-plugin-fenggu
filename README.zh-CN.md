@@ -182,7 +182,7 @@ Web 界面里，左栏每个会话行右侧的「…」菜单（`ctx.contextMenu
 
 - 本插件的峰时暂停产生 `turn/end: aborted(hook)`，`dsh-client-auto-continue` 不会把它当作可恢复中断，因此**不会在峰时唤醒被暂停的会话**；
 - 它在峰时排入的续跑消息会被本插件的 `agent/pre-step` 门闸拦住，只在谷时执行；
-- 谷时本插件检测到会话仍在门闸等待中，会跳过自己的唤醒提示词，避免重复发送。
+- 谷时本插件检测到会话仍在门闸等待中时，会按该会话 inbox 里是否还有待处理消息决定是否补发唤醒：还有就不重复发送，没有了（说明放行的只是一个通知回合）才补一次，避免任务停在半路。
 
 安装：
 
@@ -247,7 +247,7 @@ dsh plugin --profile web add dsh-client-auto-continue
 | 何时撤销 | 用户 `unmark` | ① `turn/end` 且 `reason.kind === 'completed'`；② `turn/end` 且 `aborted` 的 `reason.reason.kind === 'user'`（用户点停止）；③ 用户 `unmark` 调度标记；④ 会话已不存在/归档（`session/not-found`）；⑤ 启动时 `markedAt` 早于 24 小时 |
 | 手动设置 | 是 | **否**（不可手动置位；会随 `unmark` 一起清除） |
 
-**唤醒规则**：谷时结算根会话的暂停记录时，只有**仍带暂停标记**、`(hadRunning || hadQueued)`、当前未运行且不在门闸等待集合里的根才会收到一次 `followup`；没有暂停标记说明任务已完成或用户已停止，只删记录、不唤醒。这样避免唤醒已经完成任务的会话。`turn/end` 的 `aborted(hook)`（插件自己的峰时暂停）、`parent`、`disposed`、`blocked`、`error` **不撤销**暂停标记，谷时仍会重试。`dryRun` 下不布门闸、不置暂停标记。
+**唤醒规则**：谷时结算根会话的暂停记录时，只有**仍带暂停标记**、`(hadRunning || hadQueued)`、当前未运行且不在门闸等待集合里的根才会收到一次 `followup`；门闸等待集合里的根虽不走这条常规路径，但门闸放行后若 `agent.inbox.nextTurn` 为空（放行的只是一个通知回合）且暂停标记仍在，会补发一次 `followup`，仍有待处理消息时则不重复发送；没有暂停标记说明任务已完成或用户已停止，只删记录、不唤醒。这样避免唤醒已经完成任务的会话、也避免漏掉只被通知回合放行的会话。`turn/end` 的 `aborted(hook)`（插件自己的峰时暂停）、`parent`、`disposed`、`blocked`、`error` **不撤销**暂停标记，谷时仍会重试。`dryRun` 下不布门闸、不置暂停标记。
 
 ## 行为契约
 
@@ -257,7 +257,7 @@ dsh plugin --profile web add dsh-client-auto-continue
 4. **谷时开始**（含启动时已在谷时）：先释放全部门闸并记下「本次仍在等待的会话集合 S」，再逐条结算 `paused` 记录：
    - 会话已不在管理范围 → 直接删记录；
    - 有 `goal` → `goals.resume(agent, {id, revision})`（revision 冲突时告警并丢弃 goal 字段，不影响唤醒）；
-   - `sessionId ∈ S` → 它的回合会自行继续，**不再发 followup**（避免重复回合）；
+   - `sessionId ∈ S` → 门闸放行只保证被拦住的回合继续，不保证任务还能走下去。先读该会话的 `agent.inbox.nextTurn`：**非空**（还有用户/agent 消息会继续）→ 只删记录、**不发 followup**（避免重复回合）；**为空且仍带暂停标记** → 补发一次 `followup`（手动 `release` 触发时用 `MANUAL_RELEASE_PROMPT`，否则用 `resumePrompt`），因为放行的可能只是一个通知回合；为空但已无暂停标记 → 只删记录、不唤醒；
    - 只有**根会话**、且（`hadRunning` 或 `hadQueued`）、且当前未在运行、且**仍带暂停标记** → 发一次 `followup(resumePrompt)`；手动 `release` 触发的结算改用 `MANUAL_RELEASE_PROMPT`；**无暂停标记则不唤醒**（任务已完成/已撤销）；
    - 删记录。
 5. **恢复失败兜底**：`resolveAgent()` 失败（会话无 cwd、agent 忙等）时**保留记录**并累计 `attempts`，在下一次 tick 或任意 `agent/created`（谷时）时重试；**前 10 次逐次告警，之后静默继续重试（记录不删）**。唯一例外是错误码 `session/not-found`（会话已删除/归档）：此时丢弃该条暂停记录与暂停标记（**保留调度 marks**）并记 info，不再无限重试。
@@ -356,7 +356,7 @@ node --test
 ```
 
 - `test/core.test.js`：官方峰谷边界（`01:30Z/04:00Z/05:59Z/06:00Z/10:00Z`、周六）、2027 元旦与春节的整日谷时与下一次阶段切换、自定义时区与跨午夜窗口（含夏令时缺口）、非法窗口/节假日/时区不崩、窗口重叠合并、`end == start` 丢弃、**重叠/相邻窗口的接缝不算切换点**（`22:00–02:00 + 00:30–05:00 → 周二 05:00`；`09:00–12:00 + 12:00–14:00 → 14:00`）、格式化与相对时间。
-- `test/engine.test.js`：峰时根 + 2 个后代全部 `cancel({kind:'hook'},{keepInbox:true})`、未标记会话 0 副作用、门闸未决/释放/`null`、谷时恰好一次 followup 且只发根、等待门闸的会话不发 followup、unmark 立即放行、`enabled=false`、`dryRun=true`（含**不布门闸、不置暂停标记**）、持久化读回、同区间重复 tick 幂等、`resolveAgent` 先失败后成功、告警阈值降噪、goal revision 冲突、`agent/created` 谷时补恢复（含**手动 release 文案**）、`agent/disposed` 释放真实门闸、祖先链成环、命令入口、`dispose` 后无副作用、状态读取传入 AbortSignal 且正常路径无告警、陈旧记录 24h 丢弃、`status` 的 `session_id`、`session/not-found` 丢弃记录与暂停标记、`hadQueued` 唤醒、手动 hold/release/auto、**`mark` 双向使用生效阶段**、**`unmark` + hadQueued**、**暂停标记置位/唤醒/撤销（completed、aborted(user)、aborted(hook) 等）**、**暂停标记 stale 与重启往返**。
+- `test/engine.test.js`：峰时根 + 2 个后代全部 `cancel({kind:'hook'},{keepInbox:true})`、未标记会话 0 副作用、门闸未决/释放/`null`、谷时恰好一次 followup 且只发根、门闸放行后按 inbox 决定是否补发唤醒（为空→补一次、有待处理消息→不重复、暂停标记已撤销→不唤醒）、unmark 立即放行、`enabled=false`、`dryRun=true`（含**不布门闸、不置暂停标记**）、持久化读回、同区间重复 tick 幂等、`resolveAgent` 先失败后成功、告警阈值降噪、goal revision 冲突、`agent/created` 谷时补恢复（含**手动 release 文案**）、`agent/disposed` 释放真实门闸、祖先链成环、命令入口、`dispose` 后无副作用、状态读取传入 AbortSignal 且正常路径无告警、陈旧记录 24h 丢弃、`status` 的 `session_id`、`session/not-found` 丢弃记录与暂停标记、`hadQueued` 唤醒、手动 hold/release/auto、**`mark` 双向使用生效阶段**、**`unmark` + hadQueued**、**暂停标记置位/唤醒/撤销（completed、aborted(user)、aborted(hook) 等）**、**暂停标记 stale 与重启往返**。
 - `test/index.test.js`：`waitForGate` 的正常放行、已中止立即抛出 `signal.reason`、以及「检查之后/监听生效之前中止」的竞态；`parseCommandInput` 对 hold/release/auto/status/mark/unmark/list/非法参数/默认 toggle 的解析；`buildToolValue` 的 `pauseMarked` 计数。
 - `test/web.test.js`：`authorizeFengguRequest`（缺令牌 / 错令牌 / 只带 `x-fenggu-client` / Host 无令牌 / `sec-fetch-site` 三种允许值与 cross-site / 方法 405 + `allow` / 未知路径 404 / 鉴权先于方法）、`injectToken`（`</head>` 前注入 / 大小写与空白 / 恶意令牌转义 / 无 head 时回退 / 不重复注入 / 非字符串不抛）、`readHeaderValue`（普通对象、数组、`Headers`）、`isJsonContentType`、`parseStateQuery`、`parseMarkPayload`、`readJsonBody`（正常 / 413 / 流错误）、`buildMenuState`、两个 handler 的 200/400/403/405/413/415/500 全链路、`registerFengguRoutes` 的注册/撤销/失败回滚/**重复注册抛 duplicate 且首轮路由仍可用**。
 - `test/client.test.js`：在 Node 里模拟 `window.__ModuleLoader__` 与最小 Cordis 上下文，验证 bundle id、`inject`、zh/en 字典、半月图标、`session` 目标的 order 500 菜单项，以及 `resolve`（未标记 / 已标记+暂停中 / 非 2xx / 非法 JSON / 缺 sessionId / **读不到注入令牌与 `window` 不存在时隐藏菜单项**）、`run`（POST 载荷、`x-fenggu-token` 头、toast、失败抛错）、**卸载后 locale/图标/菜单全部撤销**、**静态约束（不写 DOM、只 require react）**。

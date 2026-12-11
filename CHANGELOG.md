@@ -21,6 +21,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (English), `README.zh-CN.md` (Chinese), `CONTRIBUTING.md`, `SECURITY.md`,
   `.gitignore`, and a GitHub Actions CI workflow.
 
+## [0.2.1] - 2026-12-11
+
+### Fixed
+
+- Off-peak wake-up when only a notice turn was blocked by the gate: releasing the
+  `agent/pre-step` gate only resumes the turn that was waiting on it, and a turn
+  that merely processes injected notices (the peak notice or `subagent-settled`)
+  ends as `completed` without resuming the interrupted task. `settle()` no longer
+  assumes “gate released ⇒ the turn continues by itself”: after releasing the
+  gate it reads `agent.inbox.nextTurn` and, when it is empty **and** the session
+  still carries its pause mark, sends one `followup` (`MANUAL_RELEASE_PROMPT` for
+  a manual `/fenggu release`, otherwise `resumePrompt`) instead of only deleting
+  the pause record. When pending messages remain, no followup is sent, so a
+  duplicate turn is never created; when the pause mark is already gone (task
+  completed or user stopped), the record is dropped without waking.
+- `test/engine.test.js`: the former “gate-released sessions receive no followup”
+  case encoded the buggy behaviour and is rewritten to the three inbox/pause-mark
+  outcomes (empty → exactly one followup, pending messages → none, pause mark
+  revoked → none). `createFakeHost().addAgent()` now accepts an `inbox` override.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added
